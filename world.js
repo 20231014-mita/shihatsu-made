@@ -198,10 +198,11 @@ export class World {
     const g = new THREE.Group(), up = new THREE.Group(), hd = new THREE.Group(), m = (a,k) => { const [q,t] = this.pg[a][k]; return new THREE.Mesh(q, sil ? this.silM : t); }; g.up = up; g.head = hd; const py = kind === 'seated' ? .55 : .92; up.position.y = py; g.add(up); g.legs = [];
     for (const k in this.pg[kind]) { const o = m(kind,k); if (/^(legL|legR|shoeL|shoeR)$/.test(k)) { const i = k.endsWith('L') ? 0 : 1; if (!g.legs[i]) { g.legs[i] = new THREE.Group(); g.legs[i].position.y = .92; g.add(g.legs[i]); } o.position.y = -.92; g.legs[i].add(o); } else if (/^(legs|shoes)$/.test(k)) g.add(o); else { o.position.y = -py; up.add(o); } }
     for (const k in this.pg[head]) hd.add(m(head,k)); if (!sil) for (const s of [1,-1]) { const e = new THREE.Mesh(this.eyeG, this.eyeM); e.position.set(s*.031,.008,.0605); (g.eyes ??= []).push(e); hd.add(e); }
-    const [hy,hz] = kind === 'seated' ? [1.225,.085] : [1.6,.012]; hd.position.set(0,hy-py,hz); hd.rotation.order = 'YXZ'; up.add(hd); g.userData.keep = true; g.sway = 0; return g;
+    // 頭は首の付け根（関節）を軸に回す。首そのものは体側の形状
+    const inner = new THREE.Group(); inner.add(...hd.children); inner.position.set(0,.1,.02); hd.add(inner); const [hy,hz] = kind === 'seated' ? [1.135,.075] : [1.5,-.008]; hd.position.set(0,hy-py,hz); hd.rotation.order = 'YXZ'; up.add(hd); g.userData.keep = true; g.sway = 0; return g;
   }
   // 頭を世界座標の点へ向ける
-  look(p, tgt, k = 1, lim = 1.35) { const w = p.head.getWorldPosition(new THREE.Vector3()), q = p.up.getWorldQuaternion(new THREE.Quaternion()).invert(), d = tgt.clone().sub(w).normalize().applyQuaternion(q); const y = Math.max(-lim,Math.min(lim,Math.atan2(d.x,d.z))), x = -Math.asin(Math.max(-1,Math.min(1,d.y))); p.head.rotation.y += (y-p.head.rotation.y)*k; p.head.rotation.x += (x-p.head.rotation.x)*k; }
+  look(p, tgt, k = 1, lim = 1.35) { const w = p.head.children[0].getWorldPosition(new THREE.Vector3()), q = p.up.getWorldQuaternion(new THREE.Quaternion()).invert(), d = tgt.clone().sub(w).normalize().applyQuaternion(q); const y = Math.max(-lim,Math.min(lim,Math.atan2(d.x,d.z))), x = -Math.asin(Math.max(-1,Math.min(1,d.y))); p.head.rotation.y += (y-p.head.rotation.y)*k; p.head.rotation.x += (x-p.head.rotation.x)*k; }
   // ---- 電車
   train() {
     const tr = this.tr = new THREE.Group(), clip = [new THREE.Plane(new THREE.Vector3(1,0,0),S.TX-.05), new THREE.Plane(new THREE.Vector3(-1,0,0),S.TX-.05)]; const P = (c,r,m,o = {}) => { const q = prop(c,r,m,o); q.clippingPlanes = clip; return q; }, B = (c) => new THREE.MeshBasicMaterial({ color: c, clippingPlanes: clip });

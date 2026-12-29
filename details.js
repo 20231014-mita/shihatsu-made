@@ -9,7 +9,7 @@ export function details(w) {
   const decal = (map, o = {}) => prop(0xffffff,.6,0,{ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, ...o });
   const sign = (tw, th, bg, items) => prop(0xffffff,.45,0,{ map: X.label(tw,th,bg,items) });
   // 巾木と壁の見切り
-  const base = prop(0x2e3331,.35), lr = L-4.45, ll = L-5.55; // 駅務室の扉の右側・左側の長さ
+  const base = prop(0x2e3331,.35), lr = L+4.45, ll = L-5.55; // 駅務室の扉の右側・左側の長さ
   B(lr,.11,.018,base,L-lr/2,.055,2.991); B(ll,.11,.018,base,-L+ll/2,.055,2.991);
   for (const s of [-1,1]) { B(.018,.11,2.5,base,s*(L-.009),.055,-1.75); B(.018,.11,.7,base,s*(L-.009),.055,2.65); }
   B(lr,.035,.012,st,L-lr/2,1.2,2.994); B(ll,.035,.012,st,-L+ll/2,1.2,2.994);
