@@ -1,8 +1,8 @@
 // ホームの細部：巾木・金具・配管・乗車位置・売店・線路まわり
 import * as THREE from './vendor/three.module.min.js';
-import * as S from './shell.js';
-import * as X from './textures.js';
-import { M, prop, lit } from './world.js';
+import * as S from './shell.js?v=3';
+import * as X from './textures.js?v=3';
+import { M, prop, lit } from './world.js?v=3';
 export function details(w) {
   const { H, L } = S, st = M.steel, dk = M.dark, wh = M.white, g = new THREE.Group(), B = (...a) => g.add(w.box(...a));
   const cyl = (r, l, m, x, y, z, ax = 'x', n = 14) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,n), m); if (ax === 'x') c.rotation.z = Math.PI/2; if (ax === 'z') c.rotation.x = Math.PI/2; c.position.set(x,y,z); return c; };

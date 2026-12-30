@@ -1,10 +1,10 @@
 // ゲーム進行：ループ判定・操作・描画・UI
 import * as THREE from './vendor/three.module.min.js';
-import * as S from './shell.js';
-import * as X from './textures.js';
-import { World, U } from './world.js';
-import { ANOM } from './anomalies.js';
-import { Sound } from './audio.js';
+import * as S from './shell.js?v=3';
+import * as X from './textures.js?v=3';
+import { World, U } from './world.js?v=3';
+import { ANOM } from './anomalies.js?v=3';
+import { Sound } from './audio.js?v=3';
 const $ = i => document.getElementById(i), N = 7, STEP = 40, KEY = 'shihatsu-v1', TOUCH = matchMedia('(pointer:coarse)').matches, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const save = { found: [], best: null, sens: 1, vol: .8, q: 'auto' }; try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if (!Array.isArray(save.found)) save.found = []; save.found = [...new Set(save.found)].filter(i => Number.isInteger(i) && i >= 0 && i < ANOM.length); if (!(save.sens >= .3 && save.sens <= 2.5)) save.sens = 1; if (!(save.vol >= 0 && save.vol <= 1)) save.vol = .8; if (!['auto','low','mid','high'].includes(save.q)) save.q = 'auto'; if (!(save.best > 0)) save.best = null;
@@ -54,7 +54,7 @@ function judge(back) { const had = st.cur !== null, right = had === back; const 
 // 暗転・明転：{ to: 目標, sp: 毎秒の速さ, done: 終わったら }
 function fade(to, sp, done) { st.fade = { to, sp, done }; }
 function tickFade(dt) { const f = st.fade, u = comp.uniforms.fade; if (!f) return; u.value += Math.sign(f.to-u.value)*Math.min(Math.abs(f.to-u.value),f.sp*dt); if (Math.abs(u.value-f.to) < 1e-4) { u.value = f.to; st.fade = null; f.done?.(); } }
-function fail() { st.busy = true; const i = st.cur; fade(1,3.2,() => { if (i !== null) record(i); st.miss++; st.stage = 0; spawn(); setup(); toast(false,'清掃員に追いつかれました'); fade(0,1.5,() => { st.busy = false; }); }); }
+function fail() { st.busy = true; const i = st.cur; fade(1,3.2,() => { if (i !== null) record(i); st.miss++; st.stage = 0; spawn(); setup(); toast(false,`${ANOM[i]?.by ?? 'だれか'}に追いつかれました`); fade(0,1.5,() => { st.busy = false; }); }); }
 function spawn() { P.x = -26.9; P.z = .9; P.yaw = -Math.PI/2; P.pitch = 0; P.vx = P.vz = 0; st.armed = false; }
 // ---- 移動できる範囲
 const rA = [[-29.45,-20.6,-.12,1.92],[-29.45,-27.35,-.12,12.72],[-36.5,-27.35,10.68,12.72]], rects = [[-20.7,20.7,-2.55,2.72],...rA,...rA.map(r => [r[0]+S.T[0],r[1]+S.T[0],r[2]+S.T[1],r[3]+S.T[1]])];

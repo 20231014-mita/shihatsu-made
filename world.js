@@ -2,10 +2,10 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
-import * as S from './shell.js';
-import * as X from './textures.js';
-import { PEOPLE } from './people.js';
-import { details } from './details.js';
+import * as S from './shell.js?v=3';
+import * as X from './textures.js?v=3';
+import { PEOPLE } from './people.js?v=3';
+import { details } from './details.js?v=3';
 const { H, HC, L, C, T } = S;
 export const U = { tint: { value: new THREE.Color(1,1,1) }, noise: { value: null }, refl: { value: null }, reflRes: { value: new THREE.Vector2(1,1) }, time: { value: 0 }, wet: { value: 0 } };
 export const LAYER_REFL = 3, LAYER_CAM = 2;
@@ -123,13 +123,14 @@ export class World {
     // ごみ箱
     { const g = this.onWall(-8.88), r = new THREE.Group(); r.add(this.box(.62,.92,.42,prop(0x4d6f86,.5),0,.46,.23,.03)); for (const x of [-.15,.15]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.02,24), dark); c.rotation.x = Math.PI/2; c.position.set(x,.72,.44); r.add(c); } r.add(this.plane(.5,.12,prop(0xffffff,.5,0,{ map: X.label(500,120,'#f1f0e8',[['びん・かん   PET',250,62,54,X.INK]]) }),0,.52,.4415)); g.add(this.merge(r)); }
     // 防犯カメラ・スピーカー
-    h.cams = []; for (const [x,z,ry] of [[-16,2.6,.9],[-6.6,2.6,.9],[2.2,2.6,.9],[18.7,2.6,.9]]) { const g = new THREE.Group(); g.position.set(x,2.78,z); this.plat.add(g); g.add(this.box(.035,.34,.035,white,0,.16,0,.008)); const c = new THREE.Group(); c.rotation.order = 'YXZ'; c.rotation.set(-.35,Math.PI+ry,0); c.add(this.box(.11,.11,.28,white,0,0,-.06,.02),this.box(.085,.085,.02,dark,0,0,-.205,.01)); const le = new THREE.Mesh(new THREE.SphereGeometry(.008,8,6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4,.1,.05) })); le.position.set(.035,.03,-.217); c.add(le); c.userData.keep = true; g.add(c); c.userData.base = c.rotation.clone(); h.cams.push(c); }
+    h.cams = []; for (const [x,z,ry] of [[-16,2.6,-1.05],[-6.6,2.6,-1.05],[2.2,2.6,-1.05],[18.7,2.6,1.05]]) { const g = new THREE.Group(); g.position.set(x,2.78,z); this.plat.add(g); g.add(this.box(.035,.34,.035,white,0,.16,0,.008)); const c = new THREE.Group(); c.rotation.order = 'YXZ'; c.rotation.set(-.38,ry,0); // レンズは -z 側。ホームの奥・線路側を見下ろす
+      c.add(this.box(.11,.11,.28,white,0,0,-.06,.02),this.box(.085,.085,.02,dark,0,0,-.205,.01)); const le = new THREE.Mesh(new THREE.SphereGeometry(.008,8,6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4,.1,.05) })); le.position.set(.035,.03,-.217); c.add(le); c.userData.keep = true; g.add(c); c.userData.base = c.rotation.clone(); h.cams.push(c); }
     { const g = new THREE.Group(); for (const x of [-9,9]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.02,28), white); c.position.set(x,H-.01,.4); g.add(c); } this.plat.add(this.merge(g)); }
     // 清掃中の立て札
     { const g = new THREE.Group(); h.wetMat = prop(0xffffff,.5,0,{ map: X.wetSign() }); for (const s of [1,-1]) { const b = this.box(.012,.62,.3,[h.wetMat,h.wetMat,prop(0xe9b414,.5),prop(0xe9b414,.5),prop(0xe9b414,.5),prop(0xe9b414,.5)],s*.1,.3,0); b.rotation.z = s*.3; g.add(b); } g.position.set(5.5,0,-.95); h.wet = g; this.plat.add(g); this.blocks.push([5.3,5.7,-1.1,-.8],[2.9,5.5,2.0,3,'bench'],[-18.5,-17.5,2.7,3],[17.05,17.65,2.72,3]); }
   }
   vending() {
-    const g = this.onWall(-10), h = this.h, r = new THREE.Group(), body = prop(0xb23a2a,.32), st = mats.steel, dk = mats.dark; h.vend = g; h.vBody = body; this.blocks.push([-10.75,-8.45,2.15,3]);
+    const g = this.onWall(-10), h = this.h, r = new THREE.Group(), body = prop(0xb23a2a,.32), st = mats.steel, dk = mats.dark; h.vend = g; h.vBody = body; this.blocks.push([-10.75,-9.3,2.15,3,'vend'],[-9.3,-8.45,2.45,3]);
     r.add(this.box(1.24,.98,.72,body,0,.55,.37,.025)); r.add(this.box(1.24,.08,.72,body,0,1.82,.37,.02)); for (const x of [-.59,.59]) r.add(this.box(.06,.86,.72,body,x,1.4,.37)); r.add(this.box(1.2,.9,.1,dk,0,1.4,.1)); r.add(this.box(1.18,.05,.62,dk,0,.03,.36));
     r.add(this.box(.62,.17,.02,dk,-.18,.3,.732,.01)); r.add(this.box(.3,.42,.015,st,.4,.72,.733,.008)); r.add(this.box(.12,.02,.012,dk,.4,.83,.742)); r.add(this.box(.05,.05,.03,st,.47,.66,.745,.01)); r.add(this.box(.14,.05,.01,dk,.36,.74,.743));
     r.add(this.plane(.66,.2,prop(0xffffff,.4,0,{ map: X.label(660,200,'#b23a2a',[['ふくろう飲料',330,104,92,'#f7f3e4']]) }),-.2,.62,.7315)); g.add(this.merge(r));
